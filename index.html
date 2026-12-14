@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Šikovné ruky PSK · prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0066B3; --blue-dark:#004F8C; --blue-tint:#E6F0F8;
+  --red:#FF0000; --red-tint:#FFE8E8;
+  --ink:#0B0C0C; --muted:#505A5F; --line:#DEE0E2; --bg:#F3F2F1; --white:#fff;
+  --green:#00703C; --green-tint:#E5F2EC; --amber:#B25E00; --amber-tint:#FFF3E0;
+  --r:8px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lato,"Myriad Pro",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+a{color:var(--blue)}
+.topbar{background:var(--blue);color:#fff}
+.topbar .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:12px 24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px;line-height:1.1}
+.brand .mark{width:40px;height:40px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:900}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.roles{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
+.roles button{border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.roles button.on{background:#fff;color:var(--blue)}
+.proto{background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:4px}
+.proto button{background:none;border:1px solid #fff;color:#fff;border-radius:4px;font-size:11px;margin-left:12px;cursor:pointer;padding:1px 8px}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:32px;margin:0 0 8px;font-weight:900}
+h2{font-size:22px;margin:0 0 16px}
+h3{font-size:18px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;padding:10px 18px;border-radius:6px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.ghost:hover{background:var(--blue-tint)}
+.btn.danger{background:#fff;color:#B10E1E;border-color:#B10E1E}
+.btn.quiet{background:#fff;color:var(--muted);border-color:var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:32px;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;margin-bottom:24px}
+.search{display:flex;gap:8px;margin-top:16px}
+.search input{flex:1;border:2px solid var(--ink);border-radius:6px;padding:10px 12px}
+.tile{cursor:pointer;transition:border-color .15s}
+.tile:hover{border-color:var(--blue)}
+.tile .ico{font-size:28px}
+.group-h{display:flex;align-items:baseline;gap:12px;margin:24px 0 12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--blue-tint);color:var(--blue)}
+.tag.red{background:var(--red-tint);color:#B10E1E}
+.tag.green{background:var(--green-tint);color:var(--green)}
+.tag.amber{background:var(--amber-tint);color:var(--amber)}
+.tag.grey{background:var(--bg);color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--blue-tint);color:var(--blue);display:grid;place-items:center;font-weight:900;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:20px}
+.tabs button{border:0;background:none;padding:10px 16px;cursor:pointer;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+form .f{margin-bottom:16px}
+label{display:block;font-weight:700;margin-bottom:4px}
+.hint{font-size:14px;color:var(--muted);margin-bottom:6px}
+input[type=text],select,textarea{width:100%;border:2px solid var(--ink);border-radius:6px;padding:9px 10px;background:#fff}
+textarea{min-height:96px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{border-color:var(--blue);background:var(--blue-tint);color:var(--blue);font-weight:700}
+.list .item{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list .item:last-child{border-bottom:0}
+.timeline{list-style:none;padding:0;margin:0}
+.timeline li{position:relative;padding:0 0 16px 28px}
+.timeline li:before{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.timeline li:after{content:"";position:absolute;left:10px;top:18px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child:after{display:none}
+.timeline li.red:before{background:var(--red)}
+.timeline li.green:before{background:var(--green)}
+.kpi .v{font-size:32px;font-weight:900;color:var(--blue)}
+.bar{display:grid;grid-template-columns:160px 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar .t{background:var(--bg);border-radius:4px;height:14px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue)}
+.bar .t i.s{background:#5A9BD5}
+.stack{display:flex;height:28px;border-radius:6px;overflow:hidden;margin:8px 0}
+.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.heat{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.heat div{border-radius:6px;padding:12px;font-size:14px;min-height:72px}
+.heat b{display:block;font-size:22px}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:8px;max-width:380px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20}
+.toast b{display:block}
+.toast button{margin-top:8px;background:#fff;color:var(--ink);border:0;border-radius:4px;padding:4px 10px;font-weight:700;cursor:pointer}
+.stars button{background:none;border:0;font-size:28px;cursor:pointer;color:#C9CDD0;padding:0 2px}
+.stars button.on{color:#F5A700}
+.photo{width:100%;max-height:200px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.notice{border-left:6px solid var(--blue);background:var(--blue-tint);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:16px}
+.notice.red{border-color:var(--red);background:var(--red-tint)}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+.back{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;margin-bottom:12px;font-weight:700}
+table.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{text-align:left;font-size:13px;color:var(--muted);border-bottom:2px solid var(--line);padding:8px 6px}.tbl td{border-bottom:1px solid var(--line);padding:10px 6px}
+footer{max-width:1200px;margin:0 auto;padding:16px 24px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="proto">Klikateľný prototyp, ukážkové dáta · nie je to oficiálna služba PSK <button data-a="reset">Obnoviť demo dáta</button></div>
+<header class="topbar"><div class="in">
+  <div class="brand"><div class="mark">PSK</div><div>Šikovné ruky<small>Prešovský samosprávny kraj · pilot Prešov</small></div></div>
+  <nav class="roles" id="roles"></nav>
+</div></header>
+<main id="app"></main>
+<footer>Prototyp na prezentáciu toku požiadavky. Farby a písmo podľa Manuálu jednotného vizuálneho štýlu PSK (modrá #0066B3, Lato).</footer>
+<div id="toast"></div>
+<script>
+// ---------- Data ----------
+const CATS = {
+  technika: {name:'Technika', items:[
+    ['instalater','Inštalatér','🚿'],['plynar','Plynár','🔥'],['elektrikar','Elektrikár','💡'],['kurenie','Kúrenie','♨️'],
+    ['spotrebice','Opravy spotrebičov','🧺'],['murovanie','Murovanie a obklady','🧱'],['malovanie','Maľovanie','🎨'],
+    ['stolarstvo','Stolárstvo a montáž','🪚'],['zamocnictvo','Zámočníctvo','🔑']]},
+  sluzby: {name:'Služby', items:[
+    ['vencenie','Venčenie a stráženie zvierat','🐕'],['varenie','Varenie','🍲'],['upratovanie','Upratovanie','🧹'],
+    ['seniori','Pomoc seniorom','🤝'],['zahrada','Záhrada','🌿'],['doucovanie','Doučovanie','📚']]}
+};
+const TRADE = {}; for (const [g,c] of Object.entries(CATS)) for (const [id,name,ico] of c.items) TRADE[id]={id,name,ico,group:g};
+const DISTRICTS = ['Centrum','Sekčov','Sídlisko III','Sídlisko II','Solivar','Šváby','Táborisko','Dúbrava','Nižná Šebastová','Kúty'];
+const AGES = ['do 30','30–44','45–64','65+'];
+const STATUS = {
+  odoslana:{t:'Čaká na remeselníka',c:'amber'},
+  navrh:{t:'Termín na potvrdenie',c:'amber'},
+  prijata:{t:'Dohodnutá',c:''},
+  riesi:{t:'V riešení',c:''},
+  vybavena:{t:'Vybavená',c:'green'},
+  ts:{t:'Odovzdaná Technickým službám kraja',c:'red'},
+  zrusena:{t:'Zrušená',c:'grey'}
+};
+const WHEN = ['Čo najskôr','Do 3 dní','Tento týždeň','Termín je mi jedno'];
+const PART = ['Dopoludnia','Popoludní','Večer','Kedykoľvek'];
+const DAYS = ['Po 14. 12.','Ut 15. 12.','St 16. 12.','Št 17. 12.','Pi 18. 12.','So 19. 12.'];
+const SLOTS = ['8:00–10:00','10:00–12:00','13:00–15:00','15:00–17:00','17:00–19:00'];
+const ACTIVE = ['odoslana','navrh','prijata','riesi'];
+const WEEK = ['Po','Ut','St','Št','Pi','So','Ne'];
+const HOURS = ['7:00–15:00','7:00–17:00','8:00–18:00','Popoludní a večer','Podľa dohody'];
+const REASONS = ['Nemám teraz čas','Mimo mojej oblasti','Nie je to moja práca','Príliš malá zákazka','Iný dôvod'];
+
+const CRAFTSMEN = [
+  {id:'c1',name:'Ján Novák',trades:['instalater','kurenie'],district:'Sekčov',rating:4.8,since:'2026'},
+  {id:'c2',name:'Peter Hudák',trades:['instalater','plynar'],district:'Centrum',rating:4.6,since:'2026'},
+  {id:'c3',name:'Martin Kolesár',trades:['elektrikar','spotrebice'],district:'Sídlisko III',rating:4.9,since:'2026'},
+  {id:'c4',name:'Jozef Tkáč',trades:['murovanie','malovanie'],district:'Solivar',rating:4.5,since:'2026'},
+  {id:'c5',name:'Milan Baran',trades:['stolarstvo','zamocnictvo'],district:'Šváby',rating:4.7,since:'2026'},
+  {id:'c6',name:'Lucia Fedorová',trades:['vencenie','upratovanie'],district:'Sídlisko II',rating:4.9,since:'2026'},
+  {id:'c7',name:'Anna Vargová',trades:['varenie','seniori'],district:'Sekčov',rating:5.0,since:'2026'},
+  {id:'c8',name:'Tomáš Sabol',trades:['zahrada','vencenie'],district:'Dúbrava',rating:4.4,since:'2026'},
+  {id:'c9',name:'Eva Kmecová',trades:['doucovanie','seniori'],district:'Táborisko',rating:4.8,since:'2026'},
+  {id:'c10',name:'Róbert Mihalik',trades:['elektrikar','instalater'],district:'Nižná Šebastová',rating:4.3,since:'2026'}
+];
+const REGULATED = ['plynar','elektrikar','kurenie'];
+const levelOf = t=> REGULATED.includes(t) ? 'reg' : TRADE[t].group==='sluzby' ? 'slu' : 'rem';
+const LEVEL = {
+  reg:{t:'Regulované',c:'red',need:'Osvedčenie o odbornej spôsobilosti a živnosť. Bez nich sa odvetvie nedá zapnúť.'},
+  rem:{t:'Remeselné',c:'',need:'Výučný list, doložená prax, alebo praktická skúška pod dohľadom overeného remeselníka (garanta).'},
+  slu:{t:'Služby',c:'green',need:'Overená totožnosť a výpis z registra trestov.'}
+};
+const PROOF = {osvedcenie:'Osvedčenie o odbornej spôsobilosti', vyucny:'Výučný list', prax:'Doložená prax (živnosť, referencie, fotky prác)', skuska:'Praktická skúška pod dohľadom garanta', rt:'Výpis z registra trestov'};
+const NOVICE_JOBS = 3;
+const TS_CREWS = ['Posádka 1 · údržba budov','Posádka 2 · elektro a voda','Posádka 3 · sociálna pomoc'];
+const defTv = c=>Object.fromEntries(c.trades.map((t,i)=>[t,{st:'ok', proof:{reg:'osvedcenie',rem:i%2?'prax':'vyucny',slu:'rt'}[levelOf(t)], doc:true, mentor:''}]));
+for (const c of CRAFTSMEN) Object.assign(c,{areas:[], days:['Po','Ut','St','Št','Pi'], hours:'7:00–17:00', paused:false, verified:true, form:'zivnost', bio:''});
+CRAFTSMEN[5].form = 'zacinam'; CRAFTSMEN[6].form = 'zacinam'; CRAFTSMEN[7].days=['Po','Ut','St','Št','Pi','So'];
+for (const c of CRAFTSMEN) c.tv = defTv(c);
+// example: heating man Ján adds locksmithing, practical exam under Milan Baran (verified locksmith)
+CRAFTSMEN[0].trades = [...CRAFTSMEN[0].trades, 'zamocnictvo'];
+CRAFTSMEN[0].tv.zamocnictvo = {st:'pending', proof:'skuska', doc:false, mentor:'c5'};
+// example: Tomáš is a novice in dog walking
+CRAFTSMEN[7].tv.vencenie = {st:'novice', proof:'rt', doc:true, mentor:'', left:2};
+const CRAFT = Object.fromEntries(CRAFTSMEN.map(c=>[c.id,c]));
+const tvOk = (c,t,urgent)=>{ const x=c.tv&&c.tv[t]; return !!x && (x.st==='ok' || (x.st==='novice' && !urgent)); };
+const ME = {name:'Mária Kováčová', district:'Sekčov', age:'65+'};
+
+function candidates(trade, district, urgent){
+  return CRAFTSMEN.filter(c=>tvOk(c,trade,urgent) && !c.paused && c.verified && (!c.areas.length || c.areas.includes(district) || c.district===district))
+    .sort((a,b)=>(b.district===district)-(a.district===district)).map(c=>c.id);
+}
+
+function seed(){
+  const rnd = (i,n)=> (i*7919+13)%n;
+  const texts = {instalater:'Tečie batéria v kuchyni',plynar:'Kontrola plynového sporáka',elektrikar:'Vypína istič v kúpeľni',kurenie:'Nehreje radiátor',spotrebice:'Práčka nežmýka',murovanie:'Opadané dlaždice',malovanie:'Vymaľovať izbu',stolarstvo:'Zložiť skriňu',zamocnictvo:'Zabuchnuté dvere',vencenie:'Venčenie psa na týždeň',varenie:'Obedy pre seniora',upratovanie:'Upratovanie po maľovaní',seniori:'Nákup a lekár',zahrada:'Pokosiť trávnik',doucovanie:'Matematika 8. ročník'};
+  const tradeIds = Object.keys(TRADE);
+  const weights = ['instalater','instalater','instalater','elektrikar','elektrikar','kurenie','kurenie','seniori','seniori','upratovanie','zamocnictvo','spotrebice','vencenie','plynar','malovanie','varenie','zahrada','doucovanie','murovanie','stolarstvo'];
+  const reqs = [];
+  for (let i=0;i<34;i++){
+    const trade = weights[rnd(i+3,weights.length)];
+    const district = DISTRICTS[[0,1,1,2,2,2,3,4,5,6,7,8,9,1,2][rnd(i+1,15)]];
+    const cands = candidates(trade,district);
+    const st = ['vybavena','vybavena','vybavena','prijata','riesi','odoslana','ts'][rnd(i+5,7)];
+    const day = 1 + rnd(i+2,12);
+    const r = {id:'R'+(1000+i), trade, text:texts[trade], desc:'', district, age:AGES[rnd(i+4,4)], urgent: rnd(i,5)===0,
+      citizen:'Občan '+(i+1), mine:false, status:st, cands, idx:0, created:`${day}. 12. 2026`, photo:null,
+      log:[{t:`${day}. 12.`,m:'Požiadavka nahlásená'}], rating:null};
+    if (st==='odoslana') r.idx = 0;
+    if (st==='prijata'||st==='riesi'||st==='vybavena'){ r.term=`${DAYS[rnd(i,6)]} · ${SLOTS[rnd(i+1,5)]}`; r.idx = cands.length>1 && rnd(i,3)===0 ? 1 : 0; r.log.push({t:`${day}. 12.`,m:`Prijal ${CRAFT[cands[r.idx]].name}`}); }
+    if (st==='vybavena'){ r.log.push({t:`${Math.min(day+1,13)}. 12.`,m:'Označená ako vybavená',c:'green'}); r.rating = 4 + rnd(i,2); }
+    if (st==='ts'){ r.idx = cands.length; r.log.push({t:`${day+1}. 12.`,m:'Nikto neprijal, odovzdané Technickým službám kraja',c:'red'}); }
+    r.react = st==='odoslana' ? null : [1,2,3,5,8,14,20][rnd(i+6,7)];
+    r.rejects = r.cands.slice(0, Math.min(r.idx, r.cands.length)).map((c,k)=>({c, how:'reject', reason: REASONS[rnd(i+k+2,5)]}));
+    if (st==='ts'){ r.tsState = ['nova','nova','pridelena'][rnd(i,3)]; if (r.tsState==='pridelena') r.crew = TS_CREWS[rnd(i,3)]; }
+    reqs.push(r);
+  }
+  // one of Mária's own, already done, to show history
+  reqs.push({id:'R0999',trade:'elektrikar',text:'Nefunguje zásuvka v obývačke',desc:'Po búrke prestala fungovať zásuvka pri televízore.',district:'Sekčov',age:'65+',urgent:false,citizen:ME.name,mine:true,status:'vybavena',cands:candidates('elektrikar','Sekčov'),idx:0,created:'3. 12. 2026',photo:null,log:[{t:'3. 12.',m:'Požiadavka nahlásená'},{t:'3. 12.',m:'Prijal Martin Kolesár'},{t:'4. 12.',m:'Označená ako vybavená',c:'green'}],rating:5,review:'Prišiel ešte v ten deň, všetko vysvetlil. Odporúčam.',term:'St 3. 12. · 15:00–17:00'});
+  // Mária's request waiting for her to confirm the proposed term
+  reqs.push({id:'R0998',trade:'instalater',text:'Kvapká WC nádržka',desc:'Voda stále pomaly tečie do misy, počuť to aj v noci.',district:'Sekčov',age:'65+',urgent:false,when:'Do 3 dní',part:'Dopoludnia',target:null,citizen:ME.name,mine:true,status:'navrh',cands:candidates('instalater','Sekčov'),idx:0,term:'Ut 15. 12. · 8:00–10:00',created:'12. 12. 2026',photo:null,log:[{t:'12. 12.',m:'Požiadavka nahlásená'},{t:'12. 12.',m:'Dopyt poslaný: Ján Novák'},{t:'13. 12.',m:'Ján Novák navrhol termín Ut 15. 12. · 8:00–10:00'}],rating:null});
+  return {reqs, view:'obcan', sub:null, me:'c1', craftTab:'dopyty', citTab:'domov', nextId:1100, draft:{group:'technika',trade:null,urgent:false,when:'Do 3 dní',part:'Kedykoľvek',target:''}, rateDraft:{}};
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem('psk-proto-v2')) } catch(e) {}
+if (!S || !S.reqs) S = seed();
+if (S.view==='market'){ S.view='obcan'; S.citTab='domov'; }
+S.prof = S.prof||{}; S.newCraft = S.newCraft||[]; S.reg = S.reg||{trades:[],form:'zivnost'}; S.rej = null;
+for (const c of S.newCraft){ if(!CRAFT[c.id]){ const o={...c}; CRAFTSMEN.push(o); CRAFT[c.id]=o; } }
+for (const [id,o] of Object.entries(S.prof)) if (CRAFT[id]) Object.assign(CRAFT[id], o);
+for (const c of CRAFTSMEN) if (!c.tv) c.tv = Object.fromEntries(c.trades.map(t=>[t,{st:'pending',proof:'',doc:false,mentor:''}]));
+S.add = S.add||{trade:'',p:{}};
+function setProf(id, patch){ Object.assign(CRAFT[id], patch); S.prof[id] = {...(S.prof[id]||{}), ...patch}; }
+const save = ()=>localStorage.setItem('psk-proto-v2', JSON.stringify(S));
+
+// ---------- Helpers ----------
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const current = r=> ['odoslana','navrh','prijata','riesi','vybavena'].includes(r.status) ? r.cands[r.idx] : null;
+const tag = st=>`<span class="tag ${STATUS[st].c}">${STATUS[st].t}</span>`;
+const today = ()=>'13. 12.';
+let toastTimer;
+function toast(title, body, go){
+  const el = $('#toast');
+  el.innerHTML = `<div class="toast"><b>${title}</b>${body||''}${go?`<br><button data-a="go" data-v="${go[0]}">${go[1]}</button>`:''}</div>`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.innerHTML='', 7000);
+}
+
+// ---------- Views ----------
+function renderRoles(){
+  const n = S.reqs.filter(r=>r.status==='odoslana' && current(r)===S.me).length;
+  const roles = [['obcan','Občan'],['remeselnik','Remeselník'+(n?`<span class="badge">${n}</span>`:'')],['mesto','PSK · City view']];
+  $('#roles').innerHTML = roles.map(([v,t])=>`<button class="${S.view===v?'on':''}" data-a="view" data-v="${v}">${t}</button>`).join('');
+}
+
+const KEYWORDS = {instalater:'záchod wc voda batéria kohútik odpad tečie kvapká nádržka umývadlo sprcha potrubie',elektrikar:'zásuvka istič svetlo elektrina vypínač prúd lustr kábel',kurenie:'radiátor kotol kúrenie nehreje teplo termostat',plynar:'plyn sporák kotol plynový',spotrebice:'práčka chladnička umývačka rúra spotrebič mikrovlnka',murovanie:'dlaždice obklad omietka múr stena',malovanie:'maľovať maľovanie farba izba stena',stolarstvo:'skriňa nábytok poličku montáž dvere ikea',zamocnictvo:'dvere zámka kľúč zabuchnuté vložka',vencenie:'pes venčenie mačka zviera stráženie',varenie:'obed varenie jedlo',upratovanie:'upratovanie upratať okná čistenie',seniori:'nákup lekár senior mama otec dôchodca sprievod',zahrada:'tráva kosiť záhrada strom živý plot',doucovanie:'doučovanie matematika škola úlohy angličtina'};
+function guessTrade(q){
+  q = (q||'').toLowerCase().trim(); if (!q) return null;
+  let best=null, score=0;
+  for (const t of Object.values(TRADE)){ const words=(KEYWORDS[t.id]||'').split(' '); let sc = t.name.toLowerCase().includes(q)?3:0; sc += words.filter(w=>q.includes(w)||w.startsWith(q)).length; if (sc>score){score=sc;best=t;} }
+  return best;
+}
+const avail = c=> c.paused ? '<span class="tag grey">Momentálne nedostupný</span>' : `<span class="muted" style="font-size:13px">${c.days.join(', ')} · ${c.hours}</span>`;
+const badge = (c,t)=>{ const x=c.tv&&c.tv[t]; if(!x) return ''; return x.st==='ok'?'<span class="tag green" title="Overené PSK">✓ Overený PSK</span>':x.st==='novice'?'<span class="tag amber">Nováčik</span>':''; };
+function vMarket(){
+  if (S.sub && S.sub.startsWith('cat:')) return vCategory(S.sub.slice(4));
+  if (S.sub && S.sub.startsWith('craft:')) return vProfile(S.sub.slice(6));
+  const group = g=>`<div class="group-h"><h2 style="margin:0">${CATS[g].name}</h2><span class="muted">${CATS[g].items.length} odvetví</span></div>
+    <div class="grid g5">${CATS[g].items.map(([id,n,i])=>{
+      const cnt = CRAFTSMEN.filter(c=>tvOk(c,id)).length;
+      return `<div class="card tile" data-a="sub" data-v="cat:${id}"><div class="ico">${i}</div><h3 style="margin-top:8px">${n}</h3><div class="muted" style="font-size:14px">${cnt} ${cnt===1?'overený remeselník':cnt>=2&&cnt<=4?'overení remeselníci':'overených remeselníkov'}</div></div>`}).join('')}</div>`;
+  const top = CRAFTSMEN.filter(c=>c.verified && !c.paused && c.trades.some(t=>tvOk(c,t))).sort((a,b)=>b.rating-a.rating).slice(0,4);
+  const sr = S.search;
+  const result = sr ? (sr.hit ? `<div class="notice" style="margin-top:12px"><b>Vyzerá to na: ${TRADE[sr.hit].ico} ${TRADE[sr.hit].name}</b> · ${CRAFTSMEN.filter(c=>tvOk(c,sr.hit)).length} overených remeselníkov v Prešove
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-a="newreq" data-v="${sr.hit}" data-q="1">Nahlásiť: „${esc(sr.q)}“</button><button class="btn sm ghost" data-a="sub" data-v="cat:${sr.hit}">Pozrieť remeselníkov</button><button class="back" style="margin:0" data-a="sclear">Nie, vyberiem sám</button></div></div>`
+      : `<div class="notice red" style="margin-top:12px"><b>Nenašli sme odvetvie pre „${esc(sr.q)}“.</b> Vyberte ho nižšie, alebo <button class="back" style="margin:0" data-a="newreq">opíšte problém vlastnými slovami</button>.</div>`) : '';
+  return `<section class="hero"><div>
+      <span class="tag">Pilot · Prešov</span>
+      <h1 style="margin-top:12px">Máte doma problém? Pomôžu šikovné ruky z vášho okolia.</h1>
+      <p class="muted">Napíšte, čo potrebujete. Požiadavku pošleme overeným remeselníkom vo vašej časti mesta.</p>
+      <div class="search"><input type="text" placeholder="Napr. tečie batéria, venčenie psa, nákup pre mamu…" id="q" value="${esc(sr?sr.q:'')}"><button class="btn" data-a="search">Hľadať</button></div>
+      ${result}
+      <div class="row" style="margin-top:16px;flex-wrap:wrap;gap:16px;font-size:14px"><span>✓ Každý remeselník overený PSK</span><span>✓ Hodnotenia od občanov</span><span>✓ Keď nikto nevezme, pomôžu Technické služby kraja</span></div>
+    </div>
+    <div class="card" style="background:var(--blue-tint);border-color:transparent">
+      <h3>Ako to funguje</h3>
+      <ol style="margin:0 0 16px;padding-left:20px"><li>Opíšete problém a kedy sa vám to hodí.</li><li>Dopyt dostane najbližší overený remeselník.</li><li>Navrhne termín, vy ho potvrdíte.</li><li>Po práci ho ohodnotíte.</li></ol>
+      <button class="btn" data-a="newreq">Nahlásiť problém</button>
+    </div></section>
+    ${group('technika')}${group('sluzby')}
+    <div class="group-h"><h2 style="margin:0">Najlepšie hodnotení</h2></div>
+    <div class="grid g4">${top.map(c=>craftCard(c)).join('')}</div>
+    <section class="card" style="margin-top:24px;display:flex;gap:24px;align-items:center;border:2px solid var(--blue)">
+      <div style="font-size:44px">🛠️</div><div style="flex:1"><h2 style="margin:0 0 4px">Viete to robiť? Staňte sa šikovnou rukou.</h2>
+      <p class="muted" style="margin:0">Aj bez živnosti. PSK vám pomôže s overením, legalizáciou a prvými zákazkami. Overenie zvládnete aj praktickou skúškou pod dohľadom skúseného remeselníka.</p></div>
+      <button class="btn" data-a="joinus">Registrovať sa</button></section>`;
+}
+function craftCard(c, t){
+  const done = S.reqs.filter(r=>r.status==='vybavena'&&current(r)===c.id).length;
+  const trades = c.trades.filter(x=>tvOk(c,x));
+  return `<div class="card tile" data-a="sub" data-v="craft:${c.id}" style="${c.paused?'opacity:.6':''}"><div class="row"><div class="avatar">${initials(c.name)}</div><div><b>${c.name}</b><div class="muted" style="font-size:14px">${c.district}</div></div></div>
+    <div style="margin-top:12px">${trades.map(x=>`<span class="tag ${x===t?'':'grey'}">${TRADE[x].name}</span>`).join(' ')}</div>
+    <div style="margin-top:8px">${t?badge(c,t):'<span class="tag green">✓ Overený PSK</span>'}</div>
+    <div class="row" style="margin-top:8px;font-size:14px">★ ${c.rating.toFixed(1)} · ${done} vybavených</div>
+    <div style="margin-top:4px">${avail(c)}</div></div>`;
+}
+function vCategory(id){
+  const t = TRADE[id];
+  const f = S.catf = S.catf || {near:false, sort:'rating'};
+  let list = CRAFTSMEN.filter(c=>tvOk(c,id));
+  if (f.near) list = list.filter(c=>c.district===ME.district || c.areas.includes(ME.district) || !c.areas.length);
+  list.sort((a,b)=> (a.paused-b.paused) || (f.sort==='rating' ? b.rating-a.rating : (b.district===ME.district)-(a.district===ME.district)));
+  const L = levelOf(id);
+  return `<button class="back" data-a="sub" data-v="">← Späť</button>
+    <div class="row between" style="margin-bottom:8px"><div><span class="tag">${CATS[t.group].name}</span> <span class="tag ${LEVEL[L].c}">${LEVEL[L].t}</span><h1 style="margin-top:8px">${t.ico} ${t.name}</h1></div>
+    <button class="btn" data-a="newreq" data-v="${id}">Nahlásiť problém: ${t.name}</button></div>
+    <p class="muted" style="margin-top:0">Ako overujeme: ${LEVEL[L].need}</p>
+    <div class="row" style="margin-bottom:16px"><div class="chips"><button class="chip ${!f.near?'on':''}" data-a="catnear" data-v="0">Celý Prešov</button><button class="chip ${f.near?'on':''}" data-a="catnear" data-v="1">Chodia do časti ${ME.district}</button></div>
+    <select id="catsort" style="width:auto;margin-left:auto"><option value="rating" ${f.sort==='rating'?'selected':''}>Podľa hodnotenia</option><option value="near" ${f.sort==='near'?'selected':''}>Najbližší</option></select></div>
+    ${list.length?`<div class="grid g4">${list.map(c=>craftCard(c,id)).join('')}</div>`:`<div class="card empty">V tomto výbere nie je žiadny remeselník. Požiadavku aj tak pošlite: ak ju nikto nevezme, rieši ju Technické služby kraja.</div>`}`;
+}
+function vProfile(id){
+  const c = CRAFT[id];
+  const mine = S.reqs.filter(r=>current(r)===id && r.status!=='odoslana');
+  const rated = mine.filter(r=>r.rating);
+  const trades = c.trades.filter(t=>tvOk(c,t));
+  const mentor = Object.entries(c.tv||{}).filter(([t,x])=>x.mentor && x.st!=='pending');
+  return `<button class="back" data-a="sub" data-v="">← Späť</button>
+  <div class="grid g3" style="align-items:start"><div class="card" style="grid-column:span 2"><div class="row"><div class="avatar" style="width:64px;height:64px;font-size:22px">${initials(c.name)}</div><div style="flex:1"><h2 style="margin:0">${c.name}</h2><div class="muted">${c.district}, Prešov · na platforme od ${c.since}</div></div>
+    ${c.paused?'<span class="tag grey">Momentálne nedostupný</span>':`<button class="btn" data-a="newreq" data-v="${trades[0]}:${c.id}">Poslať požiadavku priamo</button>`}</div>
+    ${c.bio?`<p>${esc(c.bio)}</p>`:''}
+    <h3 style="margin-top:16px">Čo robí a ako je overený</h3>
+    <div class="list">${trades.map(t=>{ const x=c.tv[t]; return `<div class="item" style="cursor:default;padding:10px 0"><div style="font-size:22px">${TRADE[t].ico}</div><div style="flex:1"><b>${TRADE[t].name}</b><div class="muted" style="font-size:14px">${PROOF[x.proof]||''}${x.mentor?` · garant ${CRAFT[x.mentor].name}`:''}</div></div>${badge(c,t)}</div>`; }).join('')}</div>
+    <h3 style="margin-top:16px">Kedy a kde</h3>
+    <p style="margin:0">${c.days.join(', ')} · ${c.hours}<br><span class="muted">${c.areas.length?'Chodí do: '+[c.district,...c.areas.filter(a=>a!==c.district)].join(', '):'Chodí po celom Prešove'}</span></p>
+  </div>
+  <div><div class="card" style="margin-bottom:16px"><h3>Hodnotenie</h3><div class="kpi"><div class="v">★ ${c.rating.toFixed(1)}</div><div class="muted">${rated.length} hodnotení v pilote</div></div></div>
+    <div class="card"><h3>Vybavené požiadavky</h3><div class="kpi"><div class="v">${mine.filter(r=>r.status==='vybavena').length}</div><div class="muted">${mine.filter(r=>['prijata','riesi'].includes(r.status)).length} práve rieši</div></div></div></div></div>
+    ${rated.some(r=>r.review)?`<h2 style="margin-top:24px">Recenzie</h2><div class="card list">${rated.filter(r=>r.review).map(r=>`<div class="item" style="cursor:default"><div style="flex:1"><b>${'★'.repeat(r.rating)}</b> <span class="muted" style="font-size:14px">${TRADE[r.trade].name} · ${r.district}</span><div>„${esc(r.review)}“</div></div></div>`).join('')}</div>`:''}`;
+}
+
+// ----- Občan -----
+function vObcan(){
+  const mine = S.reqs.filter(r=>r.mine);
+  const waiting = mine.filter(r=>r.status==='navrh' || (r.status==='vybavena'&&!r.rating)).length;
+  const onMine = S.citTab==='moje'||S.citTab.startsWith('detail:');
+  const tabs = `<div class="tabs"><button class="${S.citTab==='domov'?'on':''}" data-a="cittab" data-v="domov">Nájsť pomoc</button><button class="${S.citTab==='nova'?'on':''}" data-a="cittab" data-v="nova">Nová požiadavka</button><button class="${onMine?'on':''}" data-a="cittab" data-v="moje">Moje požiadavky (${mine.length})${waiting?`<span class="badge">${waiting}</span>`:''}</button></div>`;
+  let body;
+  if (S.citTab==='domov') body = vMarket();
+  else if (S.citTab==='nova') body = vForm();
+  else if (S.citTab.startsWith('detail:')) body = vDetail(S.citTab.slice(7));
+  else body = vMyList(mine);
+  return `<div class="row between"><div><h2 style="margin:0">Dobrý deň, ${ME.name.split(' ')[0]}</h2><p class="muted" style="margin-top:0">Prihlásená ako ${ME.name} · ${ME.district}, Prešov</p></div></div>${tabs}${body}`;
+}
+function nextStep(r){
+  if (r.status==='navrh') return '<span class="tag amber">Potvrďte termín</span>';
+  if (r.status==='vybavena' && !r.rating) return '<span class="tag amber">Ohodnoťte</span>';
+  return '';
+}
+function vMyList(mine){
+  if (!mine.length) return `<div class="card empty">Zatiaľ žiadne požiadavky.</div>`;
+  const row = r=>`<div class="item" data-a="cittab" data-v="detail:${r.id}"><div style="font-size:28px">${TRADE[r.trade].ico}</div><div style="flex:1"><b>${esc(r.text)}</b><div class="muted" style="font-size:14px">${TRADE[r.trade].name} · ${r.district} · ${r.created}${r.term&&r.status!=='zrusena'?` · termín ${r.term}`:''}</div></div>${nextStep(r)} ${r.urgent?'<span class="tag red">Urgentné</span>':''} ${tag(r.status)}</div>`;
+  const act = [...mine].reverse().filter(r=>ACTIVE.includes(r.status));
+  const old = [...mine].reverse().filter(r=>!ACTIVE.includes(r.status));
+  return `<h3>Prebiehajúce</h3>${act.length?`<div class="card list" style="margin-bottom:24px">${act.map(row).join('')}</div>`:'<div class="card empty" style="margin-bottom:24px">Nič neprebieha.</div>'}
+    <h3>Ukončené</h3>${old.length?`<div class="card list">${old.map(row).join('')}</div>`:'<div class="card empty">Zatiaľ nič.</div>'}`;
+}
+function vForm(){
+  const d = S.draft;
+  const g = d.group;
+  const pros = d.trade ? CRAFTSMEN.filter(c=>tvOk(c,d.trade,d.urgent) && !c.paused) : [];
+  return `<form class="grid g3" onsubmit="return false" style="align-items:start"><div class="card" style="grid-column:span 2">
+    <h2>1. Čo potrebujete?</h2>
+    <div class="f"><label>Skupina</label><div class="chips">${Object.entries(CATS).map(([k,c])=>`<button type="button" class="chip ${g===k?'on':''}" data-a="dgroup" data-v="${k}">${c.name}</button>`).join('')}</div></div>
+    <div class="f"><label>Odvetvie</label><div class="chips">${CATS[g].items.map(([id,n,i])=>`<button type="button" class="chip ${d.trade===id?'on':''}" data-a="dtrade" data-v="${id}">${i} ${n}</button>`).join('')}</div></div>
+    <div class="f"><label for="ft">Stručne, čo sa deje</label><input type="text" id="ft" placeholder="Napr. Pokazený záchod, stále tečie voda" value="${esc(d.text||'')}"></div>
+    <div class="f"><label for="fd">Popis</label><div class="hint">Čím viac detailov, tým rýchlejšie sa remeselník rozhodne.</div><textarea id="fd" placeholder="Od kedy, čo ste skúšali, prístup do bytu…">${esc(d.desc||'')}</textarea></div>
+    <div class="f"><label for="fp">Fotka (nepovinné)</label><input type="file" id="fp" accept="image/*">${d.photo?`<img class="photo" src="${d.photo}" style="margin-top:8px">`:''}</div>
+    <h2 style="margin-top:24px">2. Kedy sa vám to hodí?</h2>
+    <div class="f"><label>Termín</label><div class="chips">${WHEN.map(w=>`<button type="button" class="chip ${d.when===w?'on':''}" data-a="dwhen" data-v="${w}">${w}</button>`).join('')}</div></div>
+    <div class="f"><label>Časť dňa</label><div class="chips">${PART.map(w=>`<button type="button" class="chip ${d.part===w?'on':''}" data-a="dpart" data-v="${w}">${w}</button>`).join('')}</div></div>
+    <h2 style="margin-top:24px">3. Komu to poslať?</h2>
+    <div class="f"><div class="hint">Ak vybraný remeselník neprijme, pošleme dopyt ďalším v poradí podľa blízkosti.</div>
+      ${d.trade?`<select id="ftarget"><option value="">Najbližšiemu dostupnému (odporúčané)</option>${pros.map(c=>`<option value="${c.id}" ${d.target===c.id?'selected':''}>${c.name} · ★ ${c.rating.toFixed(1)} · ${c.district}</option>`).join('')}</select>`:'<div class="muted">Najprv vyberte odvetvie.</div>'}</div>
+  </div>
+  <div class="card">
+    <h2>Kde</h2>
+    <div class="f"><label>Mesto</label><input type="text" value="Prešov" disabled></div>
+    <div class="f"><label for="fdis">Časť mesta</label><select id="fdis">${DISTRICTS.map(x=>`<option ${x===(d.district||ME.district)?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="f"><label for="fage">Veková skupina</label><div class="hint">Anonymne, pre štatistiky kraja.</div><select id="fage">${AGES.map(x=>`<option ${x===(d.age||ME.age)?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="f"><label><input type="checkbox" id="furg" ${d.urgent?'checked':''}> Je to urgentné</label><div class="hint">Napr. tečie voda, nejde elektrina.</div></div>
+    <div class="notice" style="font-size:14px">Adresu a telefón remeselník uvidí až po tom, čo dopyt prijme.</div>
+    <button class="btn" style="width:100%;justify-content:center" data-a="submit">Odoslať požiadavku</button>
+  </div></form>`;
+}
+function craftBox(c){
+  return `<div class="row" style="margin-top:12px"><div class="avatar">${initials(c.name)}</div><div style="flex:1"><b>${c.name}</b><div class="muted" style="font-size:14px">★ ${c.rating.toFixed(1)} · ${c.district} · tel. 09xx xxx xxx (v prototype skrytý)</div></div><button class="btn sm ghost" data-a="profile" data-v="${c.id}">Profil</button></div>`;
+}
+function vDetail(id){
+  const r = S.reqs.find(x=>x.id===id); if(!r) return '';
+  const c = current(r) && CRAFT[current(r)];
+  const canCancel = ACTIVE.includes(r.status);
+  let box = '';
+  if (r.status==='odoslana') box = `<div class="notice"><b>Čakáme na remeselníka.</b> Dopyt práve vidí ${c.name} (${c.district}). Ak ho odmietne alebo nereaguje do ${r.urgent?'2 hodín':'24 hodín'}, pošleme ho ďalšiemu.</div>`;
+  if (r.status==='navrh') box = `<div class="card" style="margin-bottom:16px;border:2px solid var(--blue)"><h3>${c.name} prijal požiadavku a navrhuje termín</h3>
+    <div class="kpi"><div class="v" style="font-size:26px">${r.term}</div></div>${craftBox(c)}
+    <div class="row" style="margin-top:16px"><button class="btn" data-a="termok" data-v="${r.id}">Potvrdiť termín</button><button class="btn quiet" data-a="termno" data-v="${r.id}">Nehodí sa, skúsiť iného</button></div></div>`;
+  if (r.status==='prijata') box = `<div class="notice"><b>Dohodnuté na ${r.term}.</b> ${c.name} príde v dohodnutom čase. Ak sa niečo zmení, zavolajte mu.${craftBox(c)}</div>`;
+  if (r.status==='riesi') box = `<div class="notice"><b>${c.name} práve na tom pracuje.</b> Keď bude hotovo, označí požiadavku ako vybavenú a vy ju ohodnotíte.${craftBox(c)}</div>`;
+  if (r.status==='ts') box = r.tsState==='hotovo' ? `<div class="notice"><b>Technické služby kraja požiadavku vybavili.</b></div>` : r.tsState==='pridelena' ? `<div class="notice"><b>Technické služby kraja: ${r.crew}.</b> Ozvú sa vám a dohodnú termín.</div>` : `<div class="notice red"><b>Žiadny remeselník nebol dostupný.</b> Požiadavku sme odovzdali Technickým službám kraja. Ozvú sa vám do 2 pracovných dní.</div>`;
+  if (r.status==='zrusena') box = `<div class="notice" style="border-color:var(--muted);background:var(--bg)"><b>Požiadavku ste zrušili.</b></div>`;
+  if (r.status==='vybavena') {
+    if (r.rating) box = `<div class="notice"><b>Vaše hodnotenie: ${'★'.repeat(r.rating)}</b>${r.review?`<br>„${esc(r.review)}“`:''}${craftBox(c)}</div>`;
+    else { const rd = S.rateDraft[r.id]||0;
+      box = `<div class="card" style="margin-bottom:16px;border:2px solid var(--blue)"><h3>Ako ste boli spokojná s prácou (${c.name})?</h3>
+      <div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=rd?'on':''}" data-a="star" data-v="${r.id}:${n}">★</button>`).join('')}</div>
+      <div class="f" style="margin-top:12px"><label for="frev">Pár slov pre ostatných (nepovinné)</label><textarea id="frev" style="min-height:64px" placeholder="Prišiel načas, upratal po sebe…"></textarea></div>
+      <button class="btn" data-a="rate" data-v="${r.id}">Odoslať hodnotenie</button></div>`; }
+  }
+  return `<button class="back" data-a="cittab" data-v="moje">← Moje požiadavky</button>
+  <div class="grid g3" style="align-items:start"><div style="grid-column:span 2">${box}<div class="card">
+    <div class="row between"><h2 style="margin:0">${TRADE[r.trade].ico} ${esc(r.text)}</h2>${tag(r.status)}</div>
+    <p class="muted">${TRADE[r.trade].name} · ${r.district} · ${r.created} ${r.urgent?'· <span class="tag red">Urgentné</span>':''}</p>
+    ${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.photo?`<img class="photo" src="${r.photo}">`:''}
+    ${r.when?`<p><b>Hodí sa:</b> ${r.when}, ${r.part.toLowerCase()}</p>`:''}
+    ${canCancel?`<button class="btn sm quiet" data-a="cancel" data-v="${r.id}">Zrušiť požiadavku</button>`:''}
+  </div></div>
+  <div class="card"><h3>Priebeh</h3><ul class="timeline">${r.log.map(l=>`<li class="${l.c||''}"><b>${l.m}</b><div class="muted" style="font-size:13px">${l.t}</div></li>`).join('')}</ul></div></div>`;
+}
+
+// ----- Remeselník -----
+function vRemeselnik(){
+  if (S.craftTab==='registracia') return vRegister();
+  const me = CRAFT[S.me];
+  const inbox = S.reqs.filter(r=>r.status==='odoslana' && current(r)===S.me);
+  const jobs = S.reqs.filter(r=>['navrh','prijata','riesi','vybavena'].includes(r.status) && current(r)===S.me);
+  const open = jobs.filter(j=>j.status!=='vybavena').length;
+  const tabs = `<div class="tabs"><button class="${S.craftTab==='dopyty'||S.craftTab.startsWith('d:')?'on':''}" data-a="crtab" data-v="dopyty">Prichádzajúce dopyty${inbox.length?`<span class="badge">${inbox.length}</span>`:''}</button><button class="${S.craftTab==='zakazky'?'on':''}" data-a="crtab" data-v="zakazky">Moje zákazky (${open})</button><button class="${S.craftTab==='profil'?'on':''}" data-a="crtab" data-v="profil">Môj profil</button></div>`;
+  // stats
+  const offered = S.reqs.filter(r=>r.cands.slice(0, r.idx+1).includes(S.me) && !(r.status==='odoslana'&&current(r)===S.me));
+  const took = jobs.length, done = jobs.filter(j=>j.status==='vybavena'), rated = done.filter(j=>j.rating);
+  const avg = rated.length ? (rated.reduce((x,j)=>x+j.rating,0)/rated.length).toFixed(1) : me.rating.toFixed(1);
+  const stats = `<div class="grid g4" style="margin-bottom:20px">
+    <div class="card kpi"><div class="muted">Vybavené zákazky</div><div class="v">${done.length}</div></div>
+    <div class="card kpi"><div class="muted">Prijaté dopyty</div><div class="v">${offered.length?Math.round(took/offered.length*100):0} %</div><div class="muted" style="font-size:14px">${took} z ${offered.length}</div></div>
+    <div class="card kpi"><div class="muted">Hodnotenie</div><div class="v">★ ${avg}</div><div class="muted" style="font-size:14px">${rated.length} hodnotení v pilote</div></div>
+    <div class="card kpi"><div class="muted">Stav</div><div class="v" style="font-size:22px;margin-top:8px">${!me.verified?'<span class="tag amber">Čaká na overenie</span>':me.paused?'<span class="tag grey">Neprijímam dopyty</span>':'<span class="tag green">Prijímam dopyty</span>'}</div></div></div>`;
+  let body;
+  if (S.craftTab.startsWith('d:')) body = vInquiry(S.craftTab.slice(2));
+  else if (S.craftTab==='zakazky') body = vJobs(jobs);
+  else if (S.craftTab==='profil') body = vCraftProfile(me);
+  else if (!me.verified) body = `<div class="card empty">Kým PSK neoverí tvoj profil, dopyty ti nechodia. Overenie môžeš v prototype simulovať v záložke Môj profil.</div>`;
+  else if (me.paused) body = `<div class="card empty">Máš zapnuté „Momentálne neprijímam dopyty“, preto ti nové dopyty nechodia. Zmeniť to môžeš v záložke Môj profil.</div>`;
+  else body = inbox.length ? `<div class="card list">${inbox.map(r=>`<div class="item" data-a="crtab" data-v="d:${r.id}"><div style="font-size:28px">${TRADE[r.trade].ico}</div><div style="flex:1"><b>${esc(r.text)}</b><div class="muted" style="font-size:14px">${TRADE[r.trade].name} · ${r.district} · ${r.created}${r.when?` · hodí sa ${r.when.toLowerCase()}`:''}</div></div>${r.urgent?'<span class="tag red">Urgentné</span>':''}<span class="tag amber">Odpovedz do ${r.urgent?'2 h':'24 h'}</span><span class="btn sm ghost">Otvoriť</span></div>`).join('')}</div>` : `<div class="card empty">Žiadne nové dopyty. Skús v pohľade Občan nahlásiť problém v odvetví ${me.trades.map(t=>TRADE[t].name).join(' alebo ')}.</div>`;
+  return `<div class="row between"><div><h1>${me.name}</h1><p class="muted" style="margin-top:0">${me.trades.map(t=>TRADE[t].name).join(', ')} · ${me.district}, Prešov · ukážkový účet, prepni, za koho sa pozeráš:</p></div>
+    <select id="who" style="width:320px">${CRAFTSMEN.map(c=>`<option value="${c.id}" ${c.id===S.me?'selected':''}>${c.name} · ${c.trades.map(t=>TRADE[t].name).join(', ')}</option>`).join('')}<option value="__new">+ Registrovať nového remeselníka</option></select></div>${stats}${tabs}${body}`;
+}
+function vJobs(jobs){
+  if (!jobs.length) return `<div class="card empty">Zatiaľ žiadne zákazky.</div>`;
+  const row = r=>{
+    const contact = ['prijata','riesi'].includes(r.status) ? `<div style="font-size:14px;margin-top:4px">📞 ${r.citizen} · 09xx xxx xxx · ${r.district}, ulica skrytá v prototype</div>` : '';
+    const act = r.status==='navrh' ? '<span class="muted" style="font-size:14px">Čaká na potvrdenie občanom</span>'
+      : r.status==='prijata' ? `<button class="btn sm" data-a="start" data-v="${r.id}">Začať prácu</button>`
+      : r.status==='riesi' ? `<button class="btn sm" data-a="done" data-v="${r.id}">Označiť ako vybavené</button>`
+      : (r.rating?`<span title="${esc(r.review||'')}">${'★'.repeat(r.rating)}</span>`:'<span class="muted" style="font-size:14px">Čaká na hodnotenie</span>');
+    return `<div class="item" style="cursor:default"><div style="font-size:28px">${TRADE[r.trade].ico}</div><div style="flex:1"><b>${esc(r.text)}</b><div class="muted" style="font-size:14px">${TRADE[r.trade].name} · ${r.district} · ${r.term?'termín '+r.term:r.created}</div>${contact}</div>${tag(r.status)} ${act}</div>`;
+  };
+  const grp = (t, list)=> list.length ? `<h3>${t}</h3><div class="card list" style="margin-bottom:24px">${[...list].reverse().map(row).join('')}</div>` : '';
+  return grp('Na rade', jobs.filter(j=>['prijata','riesi'].includes(j.status))) + grp('Čaká na občana', jobs.filter(j=>j.status==='navrh')) + grp('Hotové', jobs.filter(j=>j.status==='vybavena'));
+}
+const getP = (scope,t)=>{ const box = scope==='reg' ? (S.reg.p=S.reg.p||{}) : S.add.p; return box[t] = box[t] || {proof:{reg:'osvedcenie',rem:'vyucny',slu:'rt'}[levelOf(t)], doc:false, mentor:''}; };
+const upBtn = (scope,t,label,on)=>`<button type="button" class="btn sm ${on?'':'ghost'}" data-a="pdoc" data-v="${scope}|${t}">${on?'✓ '+label+' nahraté (ukážka)':'Nahrať: '+label}</button>`;
+function proofForm(scope, t){
+  const L = levelOf(t), x = getP(scope,t);
+  let inner = '';
+  if (L==='reg') inner = `${upBtn(scope,t,'osvedčenie',x.doc)}<div class="hint" style="margin-top:6px">Podmienkou je aj živnosť (IČO). PSK overí osvedčenie aj živnostenský register.</div>`;
+  if (L==='slu') inner = `${upBtn(scope,t,'výpis z registra trestov',x.doc)}`;
+  if (L==='rem') {
+    const mentors = CRAFTSMEN.filter(c=>c.tv&&c.tv[t]&&c.tv[t].st==='ok' && c.id!==S.me);
+    inner = ['vyucny','prax','skuska'].map(k=>`<label style="font-weight:400;margin:4px 0"><input type="radio" name="pr-${scope}-${t}" data-a="pproof" data-v="${scope}|${t}|${k}" ${x.proof===k?'checked':''}> ${PROOF[k]}</label>`).join('')
+      + `<div style="margin-top:8px">${x.proof==='skuska'
+        ? (mentors.length ? `<select id="mentor-${scope}-${t}" data-scope="${scope}" data-t="${t}"><option value="">Vyber garanta (overený remeselník v odvetví)</option>${mentors.map(c=>`<option value="${c.id}" ${x.mentor===c.id?'selected':''}>${c.name} · ★ ${c.rating.toFixed(1)} · ${c.district}</option>`).join('')}</select><div class="hint" style="margin-top:6px">Garant dohliadne na skúšku a ručí za výsledok. Ak by nový remeselník zlyhával, preverí sa aj garant.</div>`
+                        : `<div class="hint">V tomto odvetví zatiaľ nie je overený garant. PSK ho pridelí.</div>`)
+        : upBtn(scope,t, x.proof==='vyucny'?'výučný list':'doklady o praxi', x.doc)}</div>`;
+  }
+  return `<div class="card" style="margin-top:8px;padding:14px"><div class="row between"><b>${TRADE[t].ico} ${TRADE[t].name}</b><span class="tag ${LEVEL[L].c}">${LEVEL[L].t}</span></div><div class="hint" style="margin:4px 0 8px">${LEVEL[L].need}</div>${inner}</div>`;
+}
+const proofDone = (scope,t)=>{ const x=getP(scope,t); return x.proof==='skuska' ? true : x.doc; };
+const tvLabel = (c,t)=>{ const x=c.tv[t]; if(!x) return '';
+  if (x.st==='ok') return '<span class="tag green">Overené PSK</span>';
+  if (x.st==='novice') return `<span class="tag amber">Nováčik · ešte ${x.left} ${x.left===1?'zákazka':'zákazky'}</span>`;
+  return x.proof==='skuska' ? `<span class="tag amber">Čaká na skúšku${x.mentor?' u '+CRAFT[x.mentor].name:''}</span>` : '<span class="tag amber">Čaká na overenie PSK</span>'; };
+function vCraftProfile(me){
+  const chips = (list, sel, a)=> list.map(x=>`<button type="button" class="chip ${sel(x)?'on':''}" data-a="${a}" data-v="${Array.isArray(x)?x[0]:x}">${Array.isArray(x)?x[2]+' '+x[1]:x}</button>`).join('');
+  const mentees = CRAFTSMEN.flatMap(c=>Object.entries(c.tv||{}).filter(([t,x])=>x.mentor===me.id).map(([t,x])=>({c,t,x})));
+  const avail = Object.keys(TRADE).filter(t=>!me.trades.includes(t));
+  const tradeRow = t=>{ const x=me.tv[t];
+    const sim = x.st==='pending' ? `<button class="btn sm ghost" data-a="tapprove" data-v="${me.id}|${t}">${x.proof==='skuska'?'Simulovať: garant potvrdil skúšku':'Simulovať schválenie PSK'}</button>` : '';
+    return `<div class="item" style="cursor:default"><div style="font-size:24px">${TRADE[t].ico}</div><div style="flex:1"><b>${TRADE[t].name}</b> <span class="tag ${LEVEL[levelOf(t)].c}">${LEVEL[levelOf(t)].t}</span><div class="muted" style="font-size:14px">${PROOF[x.proof]||'Doklad nedodaný'}${x.mentor?` · garant ${CRAFT[x.mentor].name}`:''}</div></div>${tvLabel(me,t)} ${sim}</div>`; };
+  return `${!me.verified?`<div class="notice"><b>Profil čaká na overenie PSK.</b> Dopyty začnú chodiť, keď PSK overí totožnosť a aspoň jedno odvetvie.</div>`:''}
+  <div class="grid g3" style="align-items:start"><div style="grid-column:span 2">
+   <div class="card" style="margin-bottom:16px">
+    <h2>Moje odvetvia</h2>
+    <div class="hint">Každé odvetvie sa overuje zvlášť. Dopyty chodia len z overených. Nováčik dostáva prvé ${NOVICE_JOBS} zákazky len neurgentné a s povinným hodnotením.</div>
+    <div class="list">${me.trades.map(tradeRow).join('')}</div>
+    <h3 style="margin-top:16px">Pridať odvetvie</h3>
+    <select id="addtrade" style="max-width:360px"><option value="">Vyber odvetvie…</option>${avail.map(t=>`<option value="${t}" ${S.add.trade===t?'selected':''}>${TRADE[t].ico} ${TRADE[t].name} · ${LEVEL[levelOf(t)].t}</option>`).join('')}</select>
+    ${S.add.trade?`${proofForm('add',S.add.trade)}<button class="btn" style="margin-top:12px" data-a="tadd">Odoslať na overenie</button>`:''}
+   </div>
+   <div class="card">
+    <div class="f"><label for="pbio">O mne</label><div class="hint">Zobrazí sa občanom na profile v Marketplace.</div><textarea id="pbio" placeholder="Napr. 15 rokov praxe, robím aj víkendy…">${esc(me.bio)}</textarea></div>
+    <h2 style="margin-top:24px">Kde a kedy</h2>
+    <div class="f"><label>Časti mesta, kam chodím</label><div class="hint">Nič nevybraté = celý Prešov. Domovská časť (${me.district}) platí vždy.</div><div class="chips">${chips(DISTRICTS, x=>me.areas.includes(x), 'parea')}</div></div>
+    <div class="f"><label>Dni</label><div class="chips">${chips(WEEK, x=>me.days.includes(x), 'pday')}</div></div>
+    <div class="f"><label for="phours">Čas</label><select id="phours" style="max-width:280px">${HOURS.map(h=>`<option ${h===me.hours?'selected':''}>${h}</option>`).join('')}</select></div>
+    <button class="btn" data-a="psave">Uložiť profil</button>
+   </div></div>
+  <div><div class="card" style="margin-bottom:16px"><h3>Dostupnosť</h3>
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" data-a="ppause" ${me.paused?'checked':''}> Momentálne neprijímam dopyty</label>
+    <div class="hint" style="margin-top:6px">Napr. dovolenka alebo plno. Dopyty pôjdu rovno ďalším remeselníkom.</div>
+    <h3 style="margin-top:20px">Forma podnikania</h3>
+    <p style="margin:0">${me.form==='zacinam'?'Začínam, zatiaľ bez živnosti':'Živnosť / firma (IČO)'}</p>
+    <div class="hint">${me.form==='zacinam'?'PSK pomôže so založením živnosti (pilotná podpora). Regulované odvetvia sú dostupné až so živnosťou.':'Overené PSK.'}</div></div>
+   <div class="card"><h3>Som garantom pre</h3>${mentees.length?mentees.map(m=>`<div style="margin:8px 0"><b>${m.c.name}</b><div class="muted" style="font-size:14px">${TRADE[m.t].name} · ${m.x.st==='pending'?'skúška čaká na teba':m.x.st==='novice'?'nováčik':'overený'}</div>${m.x.st==='pending'?`<button class="btn sm" style="margin-top:4px" data-a="tapprove" data-v="${m.c.id}|${m.t}">Potvrdiť úspešnú skúšku</button>`:''}</div>`).join(''):'<div class="hint">Zatiaľ nikoho. Overení remeselníci môžu dohliadať na skúšky nováčikov vo svojom odvetví.</div>'}</div>
+  </div></div>`;
+}
+function vRegister(){
+  const d = S.reg; d.p = d.p||{};
+  const hasReg = d.trades.some(t=>levelOf(t)==='reg');
+  const grp = L=>`<div style="margin-bottom:10px"><div class="row" style="gap:8px;margin-bottom:6px"><span class="tag ${LEVEL[L].c}">${LEVEL[L].t}</span><span class="hint" style="margin:0">${LEVEL[L].need}</span></div><div class="chips">${Object.values(TRADE).filter(t=>levelOf(t.id)===L).map(t=>`<button type="button" class="chip ${d.trades.includes(t.id)?'on':''}" data-a="rtrade" data-v="${t.id}">${t.ico} ${t.name}</button>`).join('')}</div></div>`;
+  return `<button class="back" data-a="crtab" data-v="dopyty">← Späť</button>
+  <h1>Staň sa šikovnou rukou</h1><p class="muted" style="margin-top:0">Registrácia remeselníka v pilote Prešov. Každé odvetvie overuje PSK zvlášť, kým neprebehne, dopyty z neho nechodia.</p>
+  <form class="grid g3" onsubmit="return false" style="align-items:start"><div class="card" style="grid-column:span 2">
+    <h2>1. Kto som</h2>
+    <div class="f"><label for="rname">Meno a priezvisko</label><input type="text" id="rname" value="${esc(d.name||'')}"></div>
+    <div class="grid g2"><div class="f"><label for="rphone">Telefón</label><input type="text" id="rphone" placeholder="09xx xxx xxx" value="${esc(d.phone||'')}"></div>
+    <div class="f"><label for="rdis">Kde bývam</label><select id="rdis">${DISTRICTS.map(x=>`<option ${x===d.district?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div class="f"><label>Overenie totožnosti</label><div class="hint">Povinné pre všetkých. V ostrej verzii cez eID / občiansky preukaz.</div><button type="button" class="btn sm ${d.idDoc?'':'ghost'}" data-a="rid">${d.idDoc?'✓ Totožnosť overená (ukážka)':'Overiť totožnosť'}</button></div>
+    <h2 style="margin-top:24px">2. Čo viem robiť</h2>
+    ${grp('reg')}${grp('rem')}${grp('slu')}
+    ${d.trades.length?`<h2 style="margin-top:24px">3. Doklady k odvetviam</h2>${d.trades.map(t=>proofForm('reg',t)).join('')}`:''}
+  </div>
+  <div class="card"><h3>Forma podnikania</h3>
+    <label style="font-weight:400"><input type="radio" name="rform" data-a="rform" data-v="zivnost" ${d.form==='zivnost'?'checked':''}> Mám živnosť alebo firmu</label>
+    ${d.form==='zivnost'?`<input type="text" id="rico" placeholder="IČO" value="${esc(d.ico||'')}" style="margin:6px 0 10px">`:''}
+    <label style="font-weight:400;margin-top:6px;${hasReg?'opacity:.5':''}"><input type="radio" name="rform" data-a="rform" data-v="zacinam" ${d.form==='zacinam'?'checked':''} ${hasReg?'disabled':''}> Zatiaľ nemám živnosť, chcem začať</label>
+    <div class="hint" style="margin-top:6px">${hasReg?'Pri regulovaných odvetviach je živnosť povinná.':'PSK pomôže s legalizáciou a prvými zákazkami. Toto je cesta pre ľudí zo „šedej zóny“.'}</div>
+    <h3 style="margin-top:16px">Čo bude ďalej</h3>
+    <ol style="margin:0;padding-left:20px;font-size:14px"><li>PSK overí totožnosť a doklady.</li><li>Pri skúške ju potvrdí garant.</li><li>Prvé ${NOVICE_JOBS} zákazky v odvetví si ako Nováčik.</li><li>Potom plne overený remeselník.</li></ol>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px" data-a="register">Odoslať registráciu</button>
+  </div></form>`;
+}
+function vInquiry(id){
+  const r = S.reqs.find(x=>x.id===id);
+  if (!r || r.status!=='odoslana' || current(r)!==S.me) return `<button class="back" data-a="crtab" data-v="dopyty">← Späť na dopyty</button><div class="card empty">Tento dopyt už nie je aktuálny.</div>`;
+  const left = r.cands.length - r.idx - 1;
+  return `<button class="back" data-a="crtab" data-v="dopyty">← Späť na dopyty</button>
+  <div class="grid g3" style="align-items:start"><div class="card" style="grid-column:span 2">
+    <div class="row between"><h2 style="margin:0">${TRADE[r.trade].ico} ${esc(r.text)}</h2>${r.urgent?'<span class="tag red">Urgentné</span>':''}</div>
+    <p class="muted">${TRADE[r.trade].name} · ${r.district}, Prešov · nahlásené ${r.created}</p>
+    ${r.desc?`<p>${esc(r.desc)}</p>`:'<p class="muted">Bez podrobného popisu.</p>'}${r.photo?`<img class="photo" src="${r.photo}">`:''}
+    ${r.when?`<p><b>Občanovi sa hodí:</b> ${r.when}, ${r.part.toLowerCase()}</p>`:''}
+    ${r.target===S.me?'<p><span class="tag">Občan si vybral priamo teba</span></p>':''}
+    <p class="muted" style="font-size:14px">Presnú adresu a kontakt uvidíš až po prijatí.</p>
+  </div>
+  <div class="card"><h3>Čo urobíš?</h3>
+    <div class="notice" style="font-size:14px;margin-bottom:12px">Na odpoveď máš ešte <b>${r.urgent?'1 h 52 min':'23 h'}</b>. Potom dopyt automaticky prejde ďalšiemu.</div>
+    ${S.rej===r.id ? `<label>Prečo odmietaš?</label><div class="hint">Pomôže to kraju vidieť, kde chýbajú remeselníci.</div>
+      <div class="grid" style="gap:8px">${REASONS.map(x=>`<button class="btn quiet" data-a="rejectr" data-v="${r.id}|${x}">${x}</button>`).join('')}<button class="back" data-a="rejcancel">Späť</button></div>` : `
+    <div class="f" style="margin-bottom:12px"><label for="tday">Navrhni termín</label><div class="row" style="gap:8px"><select id="tday">${DAYS.map((d,i)=>`<option ${i===(r.urgent||r.when==='Čo najskôr'?0:1)?'selected':''}>${d}</option>`).join('')}</select><select id="tslot">${SLOTS.map((x,i)=>`<option ${i===({Dopoludnia:0,Popoludní:2,Večer:4}[r.part]??0)?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div class="grid" style="gap:8px">
+      <button class="btn" data-a="accept" data-v="${r.id}">Prijať a navrhnúť termín</button>
+      <button class="btn danger" data-a="reject" data-v="${r.id}">Odmietnuť</button>
+      <button class="btn quiet" data-a="ignore" data-v="${r.id}">Nechať vypršať (simulácia)</button>
+    </div>`}
+    <p class="muted" style="font-size:14px;margin-bottom:0">Ak dopyt neprijmeš, pôjde ďalšiemu remeselníkovi (${left>0?`v poradí ešte ${left}`:'už nikto, prejde na Technické služby kraja'}).</p>
+  </div></div>`;
+}
+
+// ----- Mesto / City view -----
+function vMesto(){
+  const pendingV = CRAFTSMEN.flatMap(c=>Object.entries(c.tv||{}).filter(([t,x])=>x.st==='pending').map(([t,x])=>({c,t,x})));
+  const tsOpen = S.reqs.filter(r=>r.status==='ts' && r.tsState!=='hotovo').length;
+  const tab = S.cityTab||'prehlad';
+  const tabs = `<div class="tabs">${[['prehlad','Prehľad'],['medzery','Medzery v ponuke'],['ts','Technické služby'+(tsOpen?`<span class="badge">${tsOpen}</span>`:'')],['overenia','Overenia remeselníkov'+(pendingV.length?`<span class="badge">${pendingV.length}</span>`:'')]].map(([k,t])=>`<button class="${tab===k?'on':''}" data-a="citytab" data-v="${k}">${t}</button>`).join('')}</div>`;
+  const body = {prehlad:cityOverview, medzery:cityGaps, ts:cityTS, overenia:()=>cityVerify(pendingV)}[tab]();
+  return `<div class="row between"><div><h1>City view · Prešov</h1><p class="muted" style="margin-top:0">Prehľad pre Prešovský samosprávny kraj · december 2026 · ukážkové dáta, každá akcia v prototype sa prejaví hneď</p></div></div>${tabs}${body}`;
+}
+function cityFilter(){
+  const f = S.cf = S.cf || {per:'mesiac', grp:'', dis:''};
+  const day = r=> parseInt(r.created);
+  const R = S.reqs.filter(r=> (f.per==='mesiac' || day(r)>=7) && (!f.grp || TRADE[r.trade].group===f.grp) && (!f.dis || r.district===f.dis));
+  const sel = (id,opts,v)=>`<select id="${id}" style="width:auto">${opts.map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`;
+  const bar = `<div class="row" style="margin-bottom:16px;flex-wrap:wrap">${sel('cf-per',[['mesiac','December 2026'],['tyzden','Posledných 7 dní']],f.per)}${sel('cf-grp',[['','Technika aj služby'],['technika','Technika'],['sluzby','Služby']],f.grp)}${sel('cf-dis',[['','Všetky časti mesta'],...DISTRICTS.map(d=>[d,d])],f.dis)}<span class="muted" style="font-size:14px">${R.length} požiadaviek</span></div>`;
+  return {R, bar};
+}
+function cityOverview(){
+  const {R, bar} = cityFilter(); const n = Math.max(R.length,1);
+  const cnt = f=>R.filter(f).length;
+  const byStatus = Object.keys(STATUS).map(k=>[k,cnt(r=>r.status===k)]);
+  const colors = {odoslana:'#B25E00',navrh:'#E8A33D',prijata:'#0066B3',riesi:'#5A9BD5',vybavena:'#00703C',ts:'#FF0000',zrusena:'#8A9499'};
+  const byTrade = Object.values(TRADE).map(t=>[t,cnt(r=>r.trade===t.id)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const maxT = Math.max(...byTrade.map(x=>x[1]),1);
+  const byDist = DISTRICTS.map(d=>[d,cnt(r=>r.district===d),cnt(r=>r.district===d&&r.status==='ts')]);
+  const maxD = Math.max(...byDist.map(x=>x[1]),1);
+  const byAge = AGES.map(a=>[a,cnt(r=>r.age===a)]); const maxA = Math.max(...byAge.map(x=>x[1]),1);
+  const tech = cnt(r=>TRADE[r.trade].group==='technika');
+  const answered = cnt(r=>r.status!=='odoslana'&&r.status!=='zrusena');
+  const accepted = cnt(r=>['navrh','prijata','riesi','vybavena'].includes(r.status));
+  const reacts = R.filter(r=>r.react).map(r=>r.react); const avgR = reacts.length ? (reacts.reduce((a,b)=>a+b,0)/reacts.length) : 0;
+  const rej = R.flatMap(r=>r.rejects||[]); const byRej = [...REASONS,'Bez reakcie','Termín nevyhovoval'].map(x=>[x,rej.filter(j=>j.reason===x).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]); const maxR = Math.max(...byRej.map(x=>x[1]),1);
+  return `${bar}<div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="muted">Požiadavky</div><div class="v">${R.length}</div><div class="muted" style="font-size:14px">${tech} technika · ${R.length-tech} služby</div></div>
+    <div class="card kpi"><div class="muted">Vybavené</div><div class="v">${cnt(r=>r.status==='vybavena')}</div><div class="muted" style="font-size:14px">${Math.round(cnt(r=>r.status==='vybavena')/n*100)} % zo všetkých</div></div>
+    <div class="card kpi"><div class="muted">Prijaté remeselníkmi</div><div class="v">${Math.round(accepted/Math.max(answered,1)*100)} %</div><div class="muted" style="font-size:14px">${cnt(r=>r.status==='ts')} prešlo na Technické služby</div></div>
+    <div class="card kpi"><div class="muted">Priemerný čas reakcie</div><div class="v">${avgR?avgR.toFixed(1)+' h':'–'}</div><div class="muted" style="font-size:14px">od nahlásenia po prijatie</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h3>Stav požiadaviek</h3>
+    <div class="stack">${byStatus.filter(x=>x[1]).map(([k,v])=>`<span style="flex:${v};background:${colors[k]}">${v}</span>`).join('')}</div>
+    <div class="legend">${byStatus.filter(x=>x[1]).map(([k,v])=>`<span><i style="background:${colors[k]}"></i>${STATUS[k].t}: ${v}</span>`).join('')}</div></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><h3>Najčastejšie problémy</h3><p class="muted" style="margin-top:0;font-size:14px">Kde môžu pomôcť Technické služby kraja centrálne</p>
+      ${byTrade.slice(0,8).map(([t,v])=>`<div class="bar"><span>${t.ico} ${t.name}</span><span class="t"><i class="${t.group==='sluzby'?'s':''}" style="width:${v/maxT*100}%"></i></span><b>${v}</b></div>`).join('')||'<div class="muted">Žiadne dáta</div>'}</div>
+    <div class="card"><h3>Prečo remeselníci odmietajú</h3><p class="muted" style="margin-top:0;font-size:14px">Dôvody z odmietnutých dopytov</p>
+      ${byRej.map(([x,v])=>`<div class="bar"><span>${x}</span><span class="t"><i style="width:${v/maxR*100}%;background:#B25E00"></i></span><b>${v}</b></div>`).join('')||'<div class="muted">Zatiaľ žiadne odmietnutia</div>'}</div>
+    <div class="card"><h3>Kto žiada o pomoc</h3><p class="muted" style="margin-top:0;font-size:14px">Veková skupina občanov (anonymne)</p>
+      ${byAge.map(([a,v])=>`<div class="bar"><span>${a}</span><span class="t"><i style="width:${v/maxA*100}%"></i></span><b>${v}</b></div>`).join('')}</div>
+  </div>
+  <div class="card"><h3>Požiadavky podľa časti mesta</h3><p class="muted" style="margin-top:0;font-size:14px">Tmavšia farba = viac požiadaviek. Červené = odovzdané Technickým službám, chýbajú tam remeselníci.</p>
+    <div class="heat">${byDist.map(([d,v,ts])=>{const a=v/maxD;return `<div style="background:rgba(0,102,179,${0.08+a*0.75});color:${a>0.55?'#fff':'var(--ink)'}"><b>${v}</b>${d}${ts?` <span class="tag red">${ts} TS</span>`:''}</div>`}).join('')}</div></div>`;
+}
+function cityGaps(){
+  const {R, bar} = cityFilter();
+  const rows = Object.values(TRADE).map(t=>{
+    const req = R.filter(r=>r.trade===t.id);
+    const ts = req.filter(r=>r.status==='ts').length;
+    const rej = req.flatMap(r=>r.rejects||[]).length;
+    const sup = CRAFTSMEN.filter(c=>tvOk(c,t.id)).length;
+    const pend = CRAFTSMEN.filter(c=>c.tv&&c.tv[t.id]&&c.tv[t.id].st==='pending').length;
+    const per = sup ? req.length/sup : req.length ? 99 : 0;
+    const lvl = (sup===0 && req.length) || ts>=2 || per>=5 ? 'red' : (ts>=1 || per>=3 || rej>=3) ? 'amber' : 'green';
+    return {t, req:req.length, ts, rej, sup, pend, per, lvl};
+  }).sort((a,b)=>({red:0,amber:1,green:2}[a.lvl]-{red:0,amber:1,green:2}[b.lvl]) || b.req-a.req);
+  const lbl = {red:'Chýbajú remeselníci', amber:'Na hrane', green:'Pokryté'};
+  const done = S.calls||[];
+  return `${bar}<div class="notice">Porovnanie dopytu občanov a overených remeselníkov v každom odvetví. Tu kraj vidí, kde motivovať alebo naberať šikovné ruky, napríklad cez šedú zónu alebo absolventov SOŠ.</div>
+  <div class="card"><table class="tbl"><thead><tr><th>Odvetvie</th><th>Požiadavky</th><th>Overení remeselníci</th><th>Na 1 remeselníka</th><th>Odmietnutia</th><th>Prešlo na TS</th><th>Stav</th><th></th></tr></thead><tbody>
+  ${rows.map(x=>`<tr><td>${x.t.ico} ${x.t.name}</td><td>${x.req}</td><td>${x.sup}${x.pend?` <span class="muted" style="font-size:13px">+${x.pend} čaká</span>`:''}</td><td>${x.sup?x.per.toFixed(1):'–'}</td><td>${x.rej}</td><td>${x.ts}</td><td><span class="tag ${x.lvl}">${lbl[x.lvl]}</span></td>
+  <td>${x.lvl==='green'?'':done.includes(x.t.id)?'<span class="muted" style="font-size:13px">Výzva odoslaná</span>':`<button class="btn sm ghost" data-a="call" data-v="${x.t.id}">Vyhlásiť výzvu</button>`}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function cityTS(){
+  const list = S.reqs.filter(r=>r.status==='ts');
+  const grp = st=>list.filter(r=>(r.tsState||'nova')===st);
+  const row = r=>`<div class="item" style="cursor:default;align-items:flex-start"><div style="font-size:28px">${TRADE[r.trade].ico}</div><div style="flex:1"><b>${esc(r.text)}</b> ${r.urgent?'<span class="tag red">Urgentné</span>':''}<div class="muted" style="font-size:14px">${TRADE[r.trade].name} · ${r.district} · ${r.created} · ${r.citizen} · ${r.age}</div>
+    <div class="muted" style="font-size:13px">Odmietli: ${(r.rejects||[]).map(j=>`${CRAFT[j.c]?CRAFT[j.c].name:'?'} (${j.reason.toLowerCase()})`).join(', ')||'v odvetví nie je overený remeselník'}</div></div>
+    ${(r.tsState||'nova')==='nova' ? `<select id="crew-${r.id}" style="width:240px">${TS_CREWS.map(c=>`<option>${c}</option>`).join('')}</select><button class="btn sm" data-a="tsassign" data-v="${r.id}">Prideliť</button>`
+      : r.tsState==='pridelena' ? `<span class="tag">${r.crew}</span><button class="btn sm" data-a="tsdone" data-v="${r.id}">Vybavené</button>` : '<span class="tag green">Vybavené TS</span>'}</div>`;
+  const sec = (t,l)=>`<h3>${t} (${l.length})</h3>${l.length?`<div class="card list" style="margin-bottom:24px">${l.map(row).join('')}</div>`:'<div class="card empty" style="margin-bottom:24px">Nič.</div>'}`;
+  return `<div class="notice">Požiadavky, ktoré nevzal žiadny remeselník. Technické služby kraja ich riešia centrálne a kraj vidí, kde chýbajú šikovné ruky.</div>${sec('Nové, treba prideliť',grp('nova'))}${sec('Pridelené posádke',grp('pridelena'))}${sec('Vybavené Technickými službami',grp('hotovo'))}`;
+}
+function cityVerify(pendingV){
+  const novices = CRAFTSMEN.flatMap(c=>Object.entries(c.tv||{}).filter(([t,x])=>x.st==='novice').map(([t,x])=>({c,t,x})));
+  const chain = CRAFTSMEN.flatMap(c=>Object.entries(c.tv||{}).filter(([t,x])=>x.mentor).map(([t,x])=>({c,t,x,m:CRAFT[x.mentor]})));
+  const review = CRAFTSMEN.filter(c=>{ const rs=S.reqs.filter(r=>current(r)===c.id&&r.rating); return rs.length && rs.reduce((a,r)=>a+r.rating,0)/rs.length<4; });
+  const row = ({c,t,x})=>{ const L=levelOf(t);
+    return `<div class="item" style="cursor:default"><div class="avatar">${initials(c.name)}</div><div style="flex:1"><b>${c.name}</b> · ${TRADE[t].ico} ${TRADE[t].name} <span class="tag ${LEVEL[L].c}">${LEVEL[L].t}</span>
+      <div class="muted" style="font-size:14px">${c.verified?'Totožnosť overená':'Nový remeselník, totožnosť overená cez eID'} · ${c.form==='zacinam'?'bez živnosti (šedá zóna)':'živnosť'} · doklad: ${PROOF[x.proof]||'–'}${x.doc?' ✓':''}${x.mentor?` · garant ${CRAFT[x.mentor].name}`:''}</div></div>
+      ${x.proof==='skuska'?'<span class="tag amber">Čaká na potvrdenie garanta</span>':''}
+      <button class="btn sm" data-a="tapprove" data-v="${c.id}|${t}">Schváliť</button><button class="btn sm danger" data-a="treject" data-v="${c.id}|${t}">Zamietnuť</button></div>`; };
+  return `<div class="notice">Každé odvetvie sa overuje zvlášť. Regulované: osvedčenie a živnosť. Remeselné: výučný list, prax alebo skúška pod garantom. Služby: totožnosť a výpis z registra trestov.</div>
+  <h3>Čaká na overenie (${pendingV.length})</h3>${pendingV.length?`<div class="card list" style="margin-bottom:24px">${pendingV.map(row).join('')}</div>`:'<div class="card empty" style="margin-bottom:24px">Nič nečaká.</div>'}
+  <div class="grid g3">
+    <div class="card"><h3>Nováčikovia</h3><p class="muted" style="margin-top:0;font-size:14px">Prvé ${NOVICE_JOBS} zákazky v odvetví, len neurgentné</p>${novices.map(n=>`<div style="margin:8px 0"><b>${n.c.name}</b> · ${TRADE[n.t].name}<div class="muted" style="font-size:14px">ešte ${n.x.left} z ${NOVICE_JOBS}</div></div>`).join('')||'<div class="muted">Nikto</div>'}</div>
+    <div class="card"><h3>Reťaz garantov</h3><p class="muted" style="margin-top:0;font-size:14px">Kto za koho ručí</p>${chain.map(n=>`<div style="margin:8px 0"><b>${n.m?n.m.name:'?'}</b> → ${n.c.name}<div class="muted" style="font-size:14px">${TRADE[n.t].name} · ${n.x.st==='pending'?'skúška čaká':n.x.st==='novice'?'nováčik':'overený'}</div></div>`).join('')||'<div class="muted">Zatiaľ žiadne skúšky</div>'}</div>
+    <div class="card"><h3>Na preverenie</h3><p class="muted" style="margin-top:0;font-size:14px">Priemer hodnotení pod 4,0 alebo 2 sťažnosti</p>${review.map(c=>`<div style="margin:8px 0"><b>${c.name}</b></div>`).join('')||'<div class="muted">Nikto, všetci sú nad hranicou.</div>'}</div>
+  </div>`;
+}
+
+function render(){
+  renderRoles();
+  const v = {obcan:vObcan, remeselnik:vRemeselnik, mesto:vMesto}[S.view];
+  $('#app').innerHTML = v();
+  save();
+}
+
+// ---------- Actions ----------
+function readReg(){ const g=id=>document.getElementById(id); if(g('rname')) Object.assign(S.reg,{name:g('rname').value, phone:g('rphone').value, district:g('rdis').value, ico:g('rico')?g('rico').value:S.reg.ico}); }
+function readDraft(){
+  const g = id=>document.getElementById(id);
+  if (g('ft')) Object.assign(S.draft,{text:g('ft').value, desc:g('fd').value, district:g('fdis').value, age:g('fage').value, urgent:g('furg').checked, target:g('ftarget')?g('ftarget').value:''});
+}
+function advance(r, how, reason){
+  const who = CRAFT[current(r)];
+  (r.rejects = r.rejects||[]).push({c:who.id, how, reason: reason||({ignore:'Bez reakcie',term:'Termín nevyhovoval'}[how])});
+  r.log.push({t:today(), m:`${who.name} ${{reject:'odmietol'+(reason?` (${reason.toLowerCase()})`:''),ignore:'nereagoval v lehote',term:'– navrhnutý termín sa občanovi nehodil'}[how]}`, c:'red'});
+  r.idx++;
+  if (r.idx >= r.cands.length){ r.status='ts'; r.log.push({t:today(),m:'Nikto neprijal, odovzdané Technickým službám kraja',c:'red'}); return null; }
+  r.log.push({t:today(), m:`Dopyt poslaný: ${CRAFT[current(r)].name}`});
+  return CRAFT[current(r)];
+}
+document.addEventListener('change', e=>{
+  if (['cf-per','cf-grp','cf-dis'].includes(e.target.id)){ S.cf={per:$('#cf-per').value, grp:$('#cf-grp').value, dis:$('#cf-dis').value}; render(); }
+  if (e.target.id==='catsort'){ S.catf.sort=e.target.value; render(); }
+  if (e.target.id==='addtrade'){ S.add={trade:e.target.value,p:{}}; render(); }
+  if (e.target.id && e.target.id.startsWith('mentor-')){ readReg(); getP(e.target.dataset.scope, e.target.dataset.t).mentor=e.target.value; render(); }
+  if (e.target.id==='who'){ if (e.target.value==='__new'){ S.craftTab='registracia'; } else { S.me = e.target.value; S.craftTab='dopyty'; } render(); }
+  if (e.target.id==='fp' && e.target.files[0]){
+    readDraft();
+    const img = new Image(), fr = new FileReader();
+    fr.onload = ()=>{ img.onload = ()=>{ const c=document.createElement('canvas'); const k=Math.min(1,480/img.width); c.width=img.width*k; c.height=img.height*k; c.getContext('2d').drawImage(img,0,0,c.width,c.height); S.draft.photo=c.toDataURL('image/jpeg',.7); render(); }; img.src = fr.result; };
+    fr.readAsDataURL(e.target.files[0]);
+  }
+});
+// actions that change the form in place keep the scroll position
+const STAY = new Set(['dgroup','dtrade','dwhen','dpart','rtrade','rform','rid','pdoc','pproof','parea','pday','ppause','ptrade','star','catnear','reject','rejcancel','search','sclear','call','tsassign','tsdone','tapprove','treject','start','termok']);
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  if (a!=='submit') readDraft();
+  switch(a){
+    case 'view': S.view=v; S.sub=null; if(v==='remeselnik'&&(S.craftTab.startsWith('d:')||S.craftTab==='registracia'))S.craftTab='dopyty'; break;
+    case 'go': S.view=v; S.sub=null; if(v==='obcan'&&!S.citTab.startsWith('detail:'))S.citTab='moje'; if(v==='remeselnik')S.craftTab='dopyty'; $('#toast').innerHTML=''; break;
+    case 'sub': S.sub=v||null; S.view='obcan'; S.citTab='domov'; break;
+    case 'search': { const q=($('#q').value||'').trim(); const h=guessTrade(q); S.search = q ? {q, hit:h?h.id:null} : null; break; }
+    case 'sclear': S.search=null; break;
+    case 'catnear': S.catf.near = v==='1'; break;
+    case 'joinus': S.view='remeselnik'; S.craftTab='registracia'; break;
+    case 'oldsearch': {
+      const q = ($('#q').value||'').toLowerCase();
+      const hit = Object.values(TRADE).find(t=>q && (t.name.toLowerCase().includes(q) || ({instalater:'záchod voda batéria kohútik odpad',elektrikar:'zásuvka istič svetlo elektrina',kurenie:'radiátor kotol kúrenie',vencenie:'pes venčenie mačka',zamocnictvo:'dvere zámka kľúč',spotrebice:'práčka chladnička'}[t.id]||'').split(' ').some(w=>q.includes(w))));
+      if (hit) S.sub='cat:'+hit.id; else toast('Nenašli sme odvetvie','Skús iné slovo alebo vyber kategóriu nižšie.');
+      break; }
+    case 'newreq': S.view='obcan'; S.citTab='nova'; S.sub=null; if(el.dataset.q&&S.search){ S.draft.text=S.search.q; } S.search=null; if(v){const [t,c]=v.split(':'); S.draft.trade=t; S.draft.group=TRADE[t].group; S.draft.target=c||'';} break;
+    case 'cittab': S.citTab=v; if(v==='domov') S.sub=null; break;
+    case 'crtab': S.craftTab=v; break;
+    case 'dgroup': S.draft.group=v; S.draft.trade=null; break;
+    case 'dtrade': S.draft.trade=v; S.draft.target=''; break;
+    case 'dwhen': S.draft.when=v; break;
+    case 'dpart': S.draft.part=v; break;
+    case 'profile': S.view='obcan'; S.citTab='domov'; S.sub='craft:'+v; break;
+    case 'star': { const [id,n]=v.split(':'); S.rateDraft[id]=+n; render(); return; }
+    case 'termok': { const r=S.reqs.find(x=>x.id===v); r.status='prijata'; r.log.push({t:today(),m:`Termín potvrdený: ${r.term}`,c:'green'}); toast('Termín potvrdený',`<br>${CRAFT[current(r)].name} príde ${r.term}.`); break; }
+    case 'termno': { const r=S.reqs.find(x=>x.id===v); r.term=null; r.status='odoslana'; const next=advance(r,'term');
+      toast(next?'Skúšame ďalšieho remeselníka':'Nikto ďalší nie je k dispozícii', next?`<br>Dopyt teraz vidí ${next.name}.`:'<br>Požiadavka prešla na Technické služby kraja.'); if(next) S.me=next.id; break; }
+    case 'cancel': { const r=S.reqs.find(x=>x.id===v); r.status='zrusena'; r.log.push({t:today(),m:'Zrušené občanom',c:'red'}); toast('Požiadavka zrušená'); break; }
+    case 'submit': {
+      readDraft(); const d=S.draft;
+      if (!d.trade){ toast('Vyber odvetvie','Napríklad Inštalatér alebo Venčenie.'); return; }
+      if (!d.text){ toast('Napíš stručne, čo sa deje'); return; }
+      let cands = candidates(d.trade, d.district, d.urgent); if (d.target) cands = [d.target, ...cands.filter(x=>x!==d.target)];
+      const r = {id:'R'+(S.nextId++), trade:d.trade, text:d.text, desc:d.desc, district:d.district, age:d.age, urgent:d.urgent, when:d.when, part:d.part, target:d.target||null, term:null, citizen:ME.name, mine:true, status:'odoslana', cands, idx:0, created:'13. 12. 2026', photo:d.photo||null, log:[{t:today(),m:'Požiadavka nahlásená'},{t:today(),m:`Dopyt poslaný: ${CRAFT[cands[0]].name}`}], rating:null};
+      S.reqs.push(r); S.draft={group:d.group,trade:null,urgent:false,when:'Do 3 dní',part:'Kedykoľvek',target:''}; S.citTab='detail:'+r.id; S.me=cands[0];
+      toast('Požiadavka odoslaná', `<br>Dopyt práve dostal ${CRAFT[cands[0]].name}. Pozri sa, ako to vidí remeselník.`, ['remeselnik','Prepnúť na Remeselník']);
+      break; }
+    case 'accept': {
+      const r=S.reqs.find(x=>x.id===v); r.term=`${$('#tday').value} · ${$('#tslot').value}`; r.status='navrh'; r.react=1; r.log.push({t:today(),m:`${CRAFT[current(r)].name} prijal a navrhol termín ${r.term}`});
+      S.craftTab='zakazky'; if(r.mine) S.citTab='detail:'+r.id;
+      toast('Zákazka prijatá', '<br>Občan teraz potvrdí navrhnutý termín.', r.mine?['obcan','Pozrieť ako Občan']:null); break; }
+    case 'reject': S.rej=v; break;
+    case 'rejcancel': S.rej=null; break;
+    case 'rejectr': case 'ignore': {
+      const [rid,reason] = v.split('|'); const how = a==='ignore'?'ignore':'reject'; S.rej=null;
+      const r=S.reqs.find(x=>x.id===rid); const next=advance(r,how,reason); S.craftTab='dopyty';
+      if (next){ S.me = next.id; toast(how==='reject'?'Dopyt odmietnutý':'Lehota vypršala', `<br>Dopyt išiel ďalej, teraz ho vidí ${next.name}. Prepli sme ťa na jeho účet.`); }
+      else toast('Nikto ďalší nie je k dispozícii','<br>Požiadavka prešla na Technické služby kraja. Uvidíš to v City view.',['mesto','Otvoriť City view']);
+      break; }
+    case 'start': { const r=S.reqs.find(x=>x.id===v); r.status='riesi'; r.log.push({t:today(),m:`${CRAFT[current(r)].name} začal pracovať`}); toast('Práca začala','<br>Občan vidí, že na tom pracuješ.'); break; }
+    case 'citytab': S.cityTab=v; break;
+    case 'call': S.calls=[...(S.calls||[]),v]; toast('Výzva vyhlásená',`<br>Nábor do odvetvia ${TRADE[v].name}: oslovíme registrovaných zo šedej zóny, absolventov SOŠ a cechy. (Simulácia)`); break;
+    case 'tsassign': { const r=S.reqs.find(x=>x.id===v); r.crew=$('#crew-'+v).value; r.tsState='pridelena'; r.log.push({t:today(),m:`Technické služby kraja: ${r.crew}`}); toast('Pridelené',`<br>${r.crew}`); break; }
+    case 'tsdone': { const r=S.reqs.find(x=>x.id===v); r.tsState='hotovo'; r.log.push({t:today(),m:'Vybavené Technickými službami kraja',c:'green'}); toast('Vybavené Technickými službami'); break; }
+    case 'treject': { const [cid,t]=v.split('|'); const c=CRAFT[cid]; const tv={...c.tv}; delete tv[t]; setProf(cid,{tv, trades:c.trades.filter(x=>x!==t)}); toast('Odvetvie zamietnuté',`<br>${c.name} dostane dôvod a môže doklad doplniť.`); break; }
+    case 'pdoc': { const [sc,t]=v.split('|'); const x=getP(sc,t); x.doc=!x.doc; break; }
+    case 'pproof': { const [sc,t,k]=v.split('|'); const x=getP(sc,t); x.proof=k; x.doc=false; break; }
+    case 'rid': S.reg.idDoc=true; break;
+    case 'tadd': { const t=S.add.trade; const x=getP('add',t);
+      if (x.proof==='skuska' ? !x.mentor && CRAFTSMEN.some(c=>c.tv[t]&&c.tv[t].st==='ok') : !x.doc){ toast('Doplň doklad alebo vyber garanta'); return; }
+      if (levelOf(t)==='reg' && CRAFT[S.me].form!=='zivnost'){ toast('Regulované odvetvie vyžaduje živnosť'); return; }
+      const me=CRAFT[S.me]; setProf(S.me,{trades:[...me.trades,t], tv:{...me.tv,[t]:{st:'pending',proof:x.proof,doc:x.doc,mentor:x.mentor}}}); S.add={trade:'',p:{}};
+      toast('Odvetvie odoslané na overenie', x.proof==='skuska'?`<br>Skúšku potvrdí garant ${x.mentor?CRAFT[x.mentor].name:'pridelený PSK'}.`:'<br>Dopyty z neho začnú chodiť po schválení PSK.'); break; }
+    case 'tapprove': { const [cid,t]=v.split('|'); const c=CRAFT[cid]; setProf(cid,{verified:true, tv:{...c.tv,[t]:{...c.tv[t], st:'novice', left:NOVICE_JOBS}}});
+      toast('Odvetvie schválené', `<br>${c.name} je v odvetví ${TRADE[t].name} Nováčik na prvé ${NOVICE_JOBS} zákazky.`); break; }
+    case 'ptrade': { const me=CRAFT[S.me]; const t=me.trades.includes(v)?me.trades.filter(x=>x!==v):[...me.trades,v]; if(!t.length){toast('Aspoň jedno odvetvie musí zostať');return;} setProf(S.me,{trades:t}); break; }
+    case 'parea': { const me=CRAFT[S.me]; setProf(S.me,{areas: me.areas.includes(v)?me.areas.filter(x=>x!==v):[...me.areas,v]}); break; }
+    case 'pday': { const me=CRAFT[S.me]; setProf(S.me,{days: me.days.includes(v)?me.days.filter(x=>x!==v):WEEK.filter(x=>me.days.includes(x)||x===v)}); break; }
+    case 'ppause': setProf(S.me,{paused:!CRAFT[S.me].paused}); toast(CRAFT[S.me].paused?'Dopyty pozastavené':'Znova prijímaš dopyty'); break;
+    case 'psave': setProf(S.me,{bio:$('#pbio').value, hours:$('#phours').value}); toast('Profil uložený','<br>Zmeny vidia občania v Marketplace.'); break;
+    case 'verify': setProf(v,{verified:true}); toast('Profil overený PSK','<br>Odteraz ti chodia dopyty.'); break;
+    case 'rtrade': readReg(); S.reg.trades = S.reg.trades.includes(v)?S.reg.trades.filter(x=>x!==v):[...S.reg.trades,v]; if(S.reg.trades.some(t=>levelOf(t)==='reg')) S.reg.form='zivnost'; break;
+    case 'rform': readReg(); S.reg.form=v; break;
+    case 'register': { readReg(); const d=S.reg;
+      if(!d.name||!d.trades.length){ toast('Doplň meno a aspoň jedno odvetvie'); return; }
+      if(!d.idDoc){ toast('Over totožnosť'); return; }
+      const miss = d.trades.filter(t=>{ const x=getP('reg',t); return x.proof==='skuska' ? (!x.mentor && CRAFTSMEN.some(c=>c.tv[t]&&c.tv[t].st==='ok')) : !x.doc; });
+      if (miss.length){ toast('Chýbajú doklady', '<br>'+miss.map(t=>TRADE[t].name).join(', ')); return; }
+      const c={id:'n'+(S.newCraft.length+1), name:d.name, trades:d.trades, district:d.district||DISTRICTS[0], rating:0, since:'2026', areas:[], days:['Po','Ut','St','Št','Pi'], hours:'7:00–17:00', paused:false, verified:false, form:d.form, bio:'', tv:Object.fromEntries(d.trades.map(t=>{const x=getP('reg',t); return [t,{st:'pending',proof:x.proof,doc:x.doc,mentor:x.mentor}];}))};
+      S.newCraft.push(c); const o={...c}; CRAFTSMEN.push(o); CRAFT[c.id]=o; S.me=c.id; S.craftTab='profil'; S.reg={trades:[],form:'zivnost',p:{}};
+      toast('Registrácia odoslaná','<br>Profil teraz čaká na overenie PSK.'); break; }
+    case 'done': {
+      const r=S.reqs.find(x=>x.id===v); r.status='vybavena'; r.log.push({t:today(),m:'Označená ako vybavená',c:'green'});
+      { const cr=CRAFT[current(r)], x=cr.tv[r.trade]; if (x&&x.st==='novice'){ const left=x.left-1; setProf(cr.id,{tv:{...cr.tv,[r.trade]:{...x, st:left<=0?'ok':'novice', left}}}); if(left<=0){ toast('Nováčik dokončený',`<br>${cr.name} je v odvetví ${TRADE[r.trade].name} plne overený.`); break; } } } if(r.mine) S.citTab='detail:'+r.id;
+      toast('Hotovo, vybavené', r.mine?'<br>Občan teraz môže ohodnotiť prácu.':'', r.mine?['obcan','Pozrieť ako Občan']:null); break; }
+    case 'rate': { const r=S.reqs.find(x=>x.id===v); const n=S.rateDraft[v]; if(!n){ toast('Vyberte počet hviezdičiek'); return; } r.rating=n; r.review=($('#frev').value||'').trim(); r.log.push({t:today(),m:`Hodnotenie ${'★'.repeat(n)}`,c:'green'}); break; }
+    case 'reset': if (confirm('Obnoviť ukážkové dáta?')) { localStorage.removeItem('psk-proto-v2'); location.reload(); } return;
+    default: return;
+  }
+  const y = window.scrollY;
+  render();
+  window.scrollTo({top: STAY.has(a) ? y : 0});
+});
+document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.id==='q'){ e.preventDefault(); $('[data-a="search"]').click(); } });
+render();
+</script>
+</body>
+</html>
