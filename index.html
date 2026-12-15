@@ -103,6 +103,41 @@ textarea{min-height:96px}
 .back{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;margin-bottom:12px;font-weight:700}
 table.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{text-align:left;font-size:13px;color:var(--muted);border-bottom:2px solid var(--line);padding:8px 6px}.tbl td{border-bottom:1px solid var(--line);padding:10px 6px}
 footer{max-width:1200px;margin:0 auto;padding:16px 24px 40px;color:var(--muted);font-size:13px}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 760px){
+  body{font-size:15px}
+  .topbar .in{flex-wrap:wrap;gap:10px;padding:10px 12px}
+  .brand{font-size:16px}
+  .roles{margin-left:0;width:100%;overflow-x:auto}
+  .roles button{flex:1 0 auto;padding:8px 10px;font-size:14px;white-space:nowrap}
+  .proto{font-size:11px}
+  main{padding:14px 12px}
+  h1{font-size:24px}
+  h2{font-size:19px}
+  .g2,.g3{grid-template-columns:1fr}
+  .g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid > *{grid-column:auto !important;min-width:0}
+  .card{padding:14px}
+  .hero{grid-template-columns:1fr;padding:18px;gap:16px}
+  .search{flex-direction:column}
+  .tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .tabs button{padding:10px 10px;flex:none}
+  .row{flex-wrap:wrap}
+  .row.between > select, select{width:100% !important;max-width:100%}
+  .row.between > select{margin-bottom:14px}
+  .list .item{flex-wrap:wrap;gap:8px 12px}
+  .list .item > div[style*="flex:1"]{flex-basis:calc(100% - 52px) !important}
+  .bar{grid-template-columns:110px 1fr 28px}
+  .heat{grid-template-columns:repeat(2,1fr)}
+  .stack span{font-size:10px}
+  table.tbl{display:block;overflow-x:auto;white-space:nowrap}
+  .kpi .v{font-size:24px}
+  .tile h3{font-size:15px}
+  section.card[style*="display:flex"]{flex-wrap:wrap}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none}
+  .btn{justify-content:center}
+}
 </style>
 </head>
 <body>
